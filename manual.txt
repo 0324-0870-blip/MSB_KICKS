@@ -1,0 +1,5 @@
+http://127.0.0.1:8000/ - Website URL
+http://127.0.0.1:8000/admin/ - Admin Login
+python manage.py runserver
+python .\venv\Scripts\activate
+ctrl + c to Stop Server

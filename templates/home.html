@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}MSB Kicks - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Full-Width Slideshow -->
+<section class="hero-section position-relative overflow-hidden" style="height: 600px;">
+    <!-- Bootstrap Carousel -->
+    <div id="heroCarousel" class="carousel slide h-100" data-bs-ride="carousel" data-bs-interval="4000">
+        <!-- Carousel Inner -->
+        <div class="carousel-inner h-100">
+            <div class="carousel-item active h-100">
+                <img src="{% static 'images/hero.png' %}" class="d-block w-100 h-100" alt="Premium Athletic Shoes" style="object-fit: cover;">
+            </div>
+            <div class="carousel-item h-100">
+                <img src="{% static 'images/hero1.png' %}" class="d-block w-100 h-100" alt="Casual Sneakers Collection" style="object-fit: cover;">
+            </div>
+            <div class="carousel-item h-100">
+                <img src="{% static 'images/hero2.png' %}" class="d-block w-100 h-100" alt="Limited Edition Kicks" style="object-fit: cover;">
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+    
+    <!-- Overlay Content -->
+    <div class="position-absolute top-50 start-50 translate-middle text-center text-white" style="z-index: 10;">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h1 class="display-2 fw-bold mb-4 text-shadow">Step Up Your Style</h1>
+                    <p class="lead mb-5 text-shadow">Discover the latest collection of premium footwear at MSB Kicks</p>
+                    <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg px-5 py-3">Shop Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Overlay Gradient -->
+    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)); z-index: 5;"></div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const carousel = new bootstrap.Carousel(document.getElementById('heroCarousel'), {
+        interval: 4000,
+        wrap: true,
+        pause: 'hover'
+    });
+    
+    // Optional: Add keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft') {
+            carousel.prev();
+        } else if (e.key === 'ArrowRight') {
+            carousel.next();
+        }
+    });
+});
+</script>
+
+{% block extra_js %}{% endblock %}
+
+<!-- Categories Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Brand Categories</h2>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-md-4">
+                <div class="card category-card h-100">
+                    {% if category.image %}
+                    <img src="{{ category.image.url }}" class="card-img-top" alt="{{ category.name }}">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-shoe-prints fa-3x text-white"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ category.name }}</h5>
+                        <a href="{% url 'product_by_category' category.slug %}" class="btn btn-outline-dark">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Featured Products</h2>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-md-3">
+                <div class="card product-card h-100">
+                    {% if product.images.all %}
+                    <img src="{{ product.images.first.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                        <i class="fas fa-shoe-prints fa-3x text-white"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted">{{ product.category.name }}</p>
+                        <div class="price-section">
+                            <span class="h5 text-primary">₱{{ product.price }}</span>
+                            {% if product.original_price %}
+                            <span class="text-muted text-decoration-line-through ms-2">₱{{ product.original_price }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">New Arrivals</h2>
+        <div class="row g-4">
+            {% for product in new_arrivals %}
+            <div class="col-md-3">
+                <div class="card product-card h-100">
+                    {% if product.images.all %}
+                    <img src="{{ product.images.first.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                        <i class="fas fa-shoe-prints fa-3x text-white"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted">{{ product.category.name }}</p>
+                        <div class="price-section">
+                            <span class="h5 text-primary">₱{{ product.price }}</span>
+                            {% if product.original_price %}
+                            <span class="text-muted text-decoration-line-through ms-2">₱{{ product.original_price }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

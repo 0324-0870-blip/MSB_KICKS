@@ -1,0 +1,452 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}New Arrivals - MSB Kicks{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">New Arrivals</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">New Arrivals</h1>
+                <p class="lead mb-4">Check out the latest additions to our collection. Fresh styles, limited editions, and trending designs just for you.</p>
+                <div class="d-flex gap-3">
+                    <div class="text-center">
+                        <h3 class="fw-bold mb-0">{{ products.count }}</h3>
+                        <small>New Products</small>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="fw-bold mb-0">30</h3>
+                        <small>Days Added</small>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="fw-bold mb-0">24/7</h3>
+                        <small>Shopping</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="{% static 'images/new-arrivals-hero.jpg' %}" class="img-fluid rounded-3" alt="New Arrivals">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filter Section -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-sm btn-outline-dark filter-btn active" data-filter="all">All</button>
+                    {% for category in categories %}
+                    <button class="btn btn-sm btn-outline-dark filter-btn" data-filter="{{ category.slug }}">{{ category.name }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex justify-content-md-end mt-3 mt-md-0">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-sort me-2"></i>Sort
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item {% if request.GET.sort == 'newest' %}active{% endif %}" href="?sort=newest">Newest First</a></li>
+                            <li><a class="dropdown-item {% if request.GET.sort == 'price_low' %}active{% endif %}" href="?sort=price_low">Price: Low to High</a></li>
+                            <li><a class="dropdown-item {% if request.GET.sort == 'price_high' %}active{% endif %}" href="?sort=price_high">Price: High to Low</a></li>
+                            <li><a class="dropdown-item {% if request.GET.sort == 'name_asc' %}active{% endif %}" href="?sort=name_asc">Name: A-Z</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Products Grid -->
+<section class="py-5">
+    <div class="container">
+        {% if products %}
+        <div class="row g-4" id="productsContainer">
+            {% for product in products %}
+            <div class="col-md-4 col-lg-3 product-item" data-category="{{ product.category.slug }}">
+                <div class="card product-card h-100 shadow-sm">
+                    <!-- New Badge -->
+                    <div class="position-absolute top-0 start-0 m-2 z-index-1">
+                        <span class="badge bg-success">NEW</span>
+                    </div>
+                    {% if product.is_featured %}
+                    <div class="position-absolute top-0 end-0 m-2 z-index-1">
+                        <span class="badge bg-warning text-dark">Featured</span>
+                    </div>
+                    {% endif %}
+                    {% if product.get_discount_percentage > 0 %}
+                    <div class="position-absolute top-0 end-0 me-5 mt-7 z-index-1">
+                        <span class="badge bg-danger">-{{ product.get_discount_percentage }}%</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Product Image -->
+                    <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none">
+                        {% if product.images.all %}
+                        <img src="{{ product.images.first.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-shoe-prints fa-3x text-white"></i>
+                        </div>
+                        {% endif %}
+                    </a>
+                    
+                    <!-- Product Info -->
+                    <div class="card-body">
+                        <div class="text-muted small mb-1">{{ product.category.name }}</div>
+                        <h5 class="card-title">
+                            <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none text-dark">
+                                {{ product.name|truncatechars:40 }}
+                            </a>
+                        </h5>
+                        
+                        <!-- Gender Badge -->
+                        <div class="mb-2">
+                            {% for value, label in product.GENDER_CHOICES %}
+                            {% if product.gender == value %}
+                            <span class="badge bg-light text-dark">{{ label }}</span>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Price -->
+                        <div class="price-section mb-2">
+                            <span class="h5 text-primary">₱{{ product.price }}</span>
+                            {% if product.original_price %}
+                            <span class="text-muted text-decoration-line-through ms-2">₱{{ product.original_price }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Available Sizes -->
+                        <div class="mb-2">
+                            <small class="text-muted">Available sizes:</small>
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                {% for size in product.sizes.all|slice:":4" %}
+                                {% if size.stock > 0 %}
+                                <span class="badge bg-light text-dark">{{ size.size }}</span>
+                                {% endif %}
+                                {% endfor %}
+                                {% if product.sizes.count > 4 %}
+                                <span class="badge bg-secondary">+{{ product.sizes.count|add:"-4" }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Added Date -->
+                        <div class="text-muted small">
+                            <i class="far fa-clock me-1"></i>
+                            Added {{ product.created_at|timesince }} ago
+                        </div>
+                    </div>
+                    
+                    <!-- Card Footer -->
+                    <div class="card-footer bg-white border-0">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary">
+                                <i class="fas fa-eye me-2"></i>View Details
+                            </a>
+                            <button class="btn btn-outline-dark quick-add-btn" data-product-id="{{ product.id }}">
+                                <i class="fas fa-shopping-cart me-2"></i>Quick Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if request.GET.sort %}sort={{ request.GET.sort }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <!-- No Products Found -->
+        <div class="text-center py-5">
+            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+            <h3>No new arrivals at the moment</h3>
+            <p class="text-muted">Check back soon for the latest additions to our collection</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary mt-3">Browse All Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Newsletter Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h3>Stay Updated</h3>
+                <p>Be the first to know about new arrivals and exclusive offers</p>
+            </div>
+            <div class="col-lg-6">
+                <form class="d-flex">
+                    <input type="email" class="form-control me-2" placeholder="Your email address">
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Filter functionality
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const productItems = document.querySelectorAll('.product-item');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Update active state
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            const filter = this.dataset.filter;
+            
+            productItems.forEach(item => {
+                if (filter === 'all' || item.dataset.category === filter) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Quick Add functionality (same as product_list.html)
+    const quickAddButtons = document.querySelectorAll('.quick-add-btn');
+    const quickAddModal = new bootstrap.Modal(document.getElementById('quickAddModal'));
+    
+    quickAddButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.dataset.productId;
+            
+            // Show loading state
+            document.getElementById('quickAddContent').innerHTML = `
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            `;
+            quickAddModal.show();
+            
+            // Fetch product details via AJAX
+            fetch(`/api/product/${productId}/quick-add/`)
+                .then(response => response.json())
+                .then(data => {
+                    let sizesHtml = '';
+                    data.sizes.forEach(size => {
+                        const disabled = size.stock === 0 ? 'disabled' : '';
+                        const badge = size.stock === 0 ? '<span class="badge bg-danger ms-2">Out of Stock</span>' : '';
+                        sizesHtml += `
+                            <button class="btn btn-outline-secondary size-btn m-1" 
+                                    data-size="${size.size}" 
+                                    data-stock="${size.stock}"
+                                    ${disabled}>
+                                ${size.size} ${badge}
+                            </button>
+                        `;
+                    });
+                    
+                    document.getElementById('quickAddContent').innerHTML = `
+                        <div class="text-center mb-3">
+                            <img src="${data.image}" class="img-fluid" style="max-height: 200px;" alt="${data.name}">
+                        </div>
+                        <h5>${data.name}</h5>
+                        <p class="text-muted">${data.category}</p>
+                        <div class="mb-3">
+                            <span class="h5 text-primary">₱${data.price}</span>
+                            ${data.original_price ? `<span class="text-muted text-decoration-line-through ms-2">₱${data.original_price}</span>` : ''}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Select Size:</label>
+                            <div class="d-flex flex-wrap">
+                                ${sizesHtml}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quantity:</label>
+                            <div class="input-group" style="max-width: 150px;">
+                                <button class="btn btn-outline-secondary" type="button" id="decreaseQty">-</button>
+                                <input type="number" class="form-control text-center" id="quantity" value="1" min="1" max="10">
+                                <button class="btn btn-outline-secondary" type="button" id="increaseQty">+</button>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary w-100" id="addToCartBtn" disabled>
+                            <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                        </button>
+                    `;
+                    
+                    // Add event listeners for the dynamically created elements
+                    setupQuickAddInteractions(productId);
+                })
+                .catch(error => {
+                    document.getElementById('quickAddContent').innerHTML = `
+                        <div class="alert alert-danger">
+                            Error loading product details. Please try again.
+                        </div>
+                    `;
+                });
+        });
+    });
+    
+    function setupQuickAddInteractions(productId) {
+        let selectedSize = null;
+        let selectedStock = 0;
+        
+        // Size selection
+        document.querySelectorAll('.size-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!this.disabled) {
+                    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('btn-primary'));
+                    document.querySelectorAll('.size-btn').forEach(b => b.classList.add('btn-outline-secondary'));
+                    
+                    this.classList.remove('btn-outline-secondary');
+                    this.classList.add('btn-primary');
+                    
+                    selectedSize = this.dataset.size;
+                    selectedStock = parseInt(this.dataset.stock);
+                    
+                    document.getElementById('quantity').max = selectedStock;
+                    document.getElementById('addToCartBtn').disabled = false;
+                }
+            });
+        });
+        
+        // Quantity controls
+        document.getElementById('decreaseQty').addEventListener('click', function() {
+            const qtyInput = document.getElementById('quantity');
+            if (qtyInput.value > 1) {
+                qtyInput.value = parseInt(qtyInput.value) - 1;
+            }
+        });
+        
+        document.getElementById('increaseQty').addEventListener('click', function() {
+            const qtyInput = document.getElementById('quantity');
+            if (qtyInput.value < selectedStock) {
+                qtyInput.value = parseInt(qtyInput.value) + 1;
+            }
+        });
+        
+        // Add to cart
+        document.getElementById('addToCartBtn').addEventListener('click', function() {
+            const quantity = document.getElementById('quantity').value;
+            
+            // Show loading state
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Adding...';
+            this.disabled = true;
+            
+            // Add to cart via AJAX
+            fetch('/cart/add/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    product_id: productId,
+                    size: selectedSize,
+                    quantity: quantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update cart count in navigation
+                    const cartBadge = document.querySelector('.badge.rounded-pill.bg-danger');
+                    if (cartBadge) {
+                        cartBadge.textContent = data.cart_count;
+                    }
+                    
+                    // Show success message
+                    document.getElementById('quickAddContent').innerHTML = `
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <h5>Added to Cart!</h5>
+                            <p class="text-muted">${quantity} × ${data.product_name} (Size ${selectedSize})</p>
+                            <button class="btn btn-primary" data-bs-dismiss="modal">Continue Shopping</button>
+                            <a href="/cart/" class="btn btn-outline-primary ms-2">View Cart</a>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.message || 'Error adding to cart');
+                }
+            })
+            .catch(error => {
+                document.getElementById('addToCartBtn').innerHTML = '<i class="fas fa-shopping-cart me-2"></i>Add to Cart';
+                document.getElementById('addToCartBtn').disabled = false;
+                
+                document.getElementById('quickAddContent').innerHTML += `
+                    <div class="alert alert-danger mt-3">
+                        ${error.message}
+                    </div>
+                `;
+            });
+        });
+    }
+    
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}

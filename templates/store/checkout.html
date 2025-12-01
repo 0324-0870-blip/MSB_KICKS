@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% block title %}Checkout - MSB Kicks{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Checkout Progress -->
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-center">
+                <div class="checkout-progress">
+                    <div class="step active">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Cart</div>
+                    </div>
+                    <div class="step active">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Information</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Shipping</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Payment</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>
+                        Contact Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'checkout' %}" id="checkout-form" novalidate>
+                    {% csrf_token %}
+                        
+                        
+                        <!-- Contact Information -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            {{ form.first_name.label_tag }}
+            {{ form.first_name }}
+            {% if form.first_name.errors %}
+                <div class="invalid-feedback d-block">
+                    {{ form.first_name.errors.0 }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6 mb-3">
+            {{ form.last_name.label_tag }}
+            {{ form.last_name }}
+            {% if form.last_name.errors %}
+                <div class="invalid-feedback d-block">
+                    {{ form.last_name.errors.0 }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+                        <!-- Shipping Address -->
+                        <div class="mb-4">
+                            <h6 class="mb-3">
+                                <i class="fas fa-map-marker-alt me-2"></i>
+                                Shipping Address
+                            </h6>
+                            
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Street Address *</label>
+                                <input type="text" class="form-control" id="address" name="address" required>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="city" class="form-label">City *</label>
+                                    <input type="text" class="form-control" id="city" name="city" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="province" class="form-label">Province *</label>
+                                    <select class="form-select" id="province" name="province" required>
+                                        <option value="">Select Province</option>
+                                        <option value="Metro Manila">Metro Manila</option>
+                                        <option value="Luzon">Luzon</option>
+                                        <option value="Visayas">Visayas</option>
+                                        <option value="Mindanao">Mindanao</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="postal_code" class="form-label">Postal Code *</label>
+                                    <input type="text" class="form-control" id="postal_code" name="postal_code" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="country" class="form-label">Country *</label>
+                                    <input type="text" class="form-control" id="country" name="country" 
+                                           value="Philippines" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Shipping Method -->
+                        <div class="mb-4">
+                            <h6 class="mb-3">
+                                <i class="fas fa-truck me-2"></i>
+                                Shipping Method
+                            </h6>
+                            
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="shipping_method" 
+                                       id="standard_shipping" value="standard" checked>
+                                <label class="form-check-label" for="standard_shipping">
+                                    Standard Shipping (3-5 business days) - ₱50
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="shipping_method" 
+                                       id="express_shipping" value="express">
+                                <label class="form-check-label" for="express_shipping">
+                                    Express Shipping (1-2 business days) - ₱150
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="shipping_method" 
+                                       id="same_day_shipping" value="same_day">
+                                <label class="form-check-label" for="same_day_shipping">
+                                    Same Day Delivery (Metro Manila only) - ₱250
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-4">
+                            <h6 class="mb-3">
+                                <i class="fas fa-credit-card me-2"></i>
+                                Payment Method
+                            </h6>
+                            
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="cod" value="cod" checked>
+                                <label class="form-check-label" for="cod">
+                                    Cash on Delivery (COD)
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="gcash" value="gcash">
+                                <label class="form-check-label" for="gcash">
+                                    GCash
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="paypal" value="paypal">
+                                <label class="form-check-label" for="paypal">
+                                    PayPal
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" 
+                                       id="credit_card" value="credit_card">
+                                <label class="form-check-label" for="credit_card">
+                                    Credit/Debit Card
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Order Notes -->
+                        <div class="mb-4">
+                            <label for="order_notes" class="form-label">Order Notes (Optional)</label>
+                            <textarea class="form-control" id="order_notes" name="order_notes" rows="3" 
+                                      placeholder="Special instructions for delivery..."></textarea>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" class="text-primary">Terms and Conditions</a> 
+                                and <a href="#" class="text-primary">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-lock me-2"></i>
+                            Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 100px;">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        Order Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Cart Items -->
+                    {% for item in cart_items %}
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        {% if item.product.images.all %}
+                        <img src="{{ item.product.images.first.image.url }}" 
+                             alt="{{ item.product.name }}" 
+                             class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                        {% else %}
+                        <div class="me-3 bg-secondary d-flex align-items-center justify-content-center" 
+                             style="width: 60px; height: 60px;">
+                            <i class="fas fa-shoe-prints text-white"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ item.product.name }}</h6>
+                            <small class="text-muted">Size: {{ item.size }} | Qty: {{ item.quantity }}</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold">₱{{ item.get_total_price }}</div>
+                            <small class="text-muted">₱{{ item.product.price }} each</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <!-- Price Breakdown -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal</span>
+                            <span>₱{{ cart_total }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping</span>
+                            <span id="shipping-cost">₱50</span>
+                        </div>
+                        {% if discount_amount %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Discount</span>
+                            <span>-₱{{ discount_amount }}</span>
+                        </div>
+                        {% endif %}
+                        <hr>
+                        <div class="d-flex justify-content-between fw-bold">
+                            <span>Total</span>
+                            <span class="text-primary" id="total-cost">₱{{ cart_total|add:50 }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Promo Code -->
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="promo_code" 
+                                   placeholder="Promo code">
+                            <button class="btn btn-outline-secondary" type="button" id="apply-promo">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Security Badge -->
+                    <div class="text-center mt-4">
+                        <small class="text-muted">
+                            <i class="fas fa-lock me-1"></i>
+                            Secure checkout powered by SSL encryption
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.checkout-progress {
+    display: flex;
+    justify-content: space-between;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    width: 60px;
+    height: 2px;
+    background-color: #dee2e6;
+}
+
+.step.active:not(:last-child)::after {
+    background-color: #0d6efd;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #dee2e6;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.step.active .step-number {
+    background-color: #0d6efd;
+    color: white;
+}
+
+.step-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.step.active .step-label {
+    color: #0d6efd;
+    font-weight: 500;
+}
+
+.sticky-top {
+    position: sticky;
+    top: 20px;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.card-header {
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 10px 10px 0 0 !important;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    padding: 10px 15px;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    border-radius: 8px;
+    padding: 10px 20px;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update shipping cost based on selection
+    const shippingMethods = document.querySelectorAll('input[name="shipping_method"]');
+    const shippingCostElement = document.getElementById('shipping-cost');
+    const totalCostElement = document.getElementById('total-cost');
+   const cartTotal = Number("{{ cart_total }}");
+
+    shippingMethods.forEach(method => {
+        method.addEventListener('change', function() {
+            let shippingCost = 50;
+
+            if (this.value === 'express') shippingCost = 150;
+            else if (this.value === 'same_day') shippingCost = 250;
+
+            shippingCostElement.textContent = `₱${shippingCost}`;
+            totalCostElement.textContent = `₱${cartTotal + shippingCost}`;
+        });
+    });
+
+    const checkoutForm = document.getElementById('checkout-form');
+    checkoutForm.addEventListener('submit', function(e) {
+        const requiredFields = checkoutForm.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+        }
+    });
+
+    const applyPromoBtn = document.getElementById('apply-promo');
+    applyPromoBtn.addEventListener('click', function() {
+        const promoCode = document.getElementById('promo_code').value.trim();
+
+        if (promoCode) {
+            if (promoCode.toUpperCase() === 'MSB10') {
+                alert('Promo code applied! 10% discount will be applied at checkout.');
+            } else {
+                alert('Invalid promo code. Please try again.');
+            }
+        } else {
+            alert('Please enter a promo code.');
+        }
+        
+    });
+
+});
+
+</script>
+   
+{% endblock %}

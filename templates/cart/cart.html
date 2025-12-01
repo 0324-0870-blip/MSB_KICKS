@@ -1,0 +1,463 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load stock_filters %}
+
+{% block title %}Shopping Cart - MSB Kicks{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Shopping Cart</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Cart Section -->
+<section class="py-5">
+    <div class="container">
+        <h1 class="mb-4">Shopping Cart</h1>
+        
+        {% if cart_items %}
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Your Items ({{ cart.get_total_items }})</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% for item in cart_items %}
+                        <div class="cart-item d-flex align-items-center p-3 border-bottom">
+                            <!-- Product Image -->
+                            <div class="me-3">
+                                {% if item.product.images.all %}
+                                <img src="{{ item.product.images.first.image.url }}" class="img-fluid rounded" style="width: 100px; height: 100px; object-fit: cover;" alt="{{ item.product.name }}">
+                                {% else %}
+                                <div class="bg-secondary d-flex align-items-center justify-content-center rounded" style="width: 100px; height: 100px;">
+                                    <i class="fas fa-shoe-prints fa-2x text-white"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Product Details -->
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    <a href="{% url 'product_detail' item.product.slug %}" class="text-decoration-none text-dark">
+                                        {{ item.product.name }}
+                                    </a>
+                                </h6>
+                                <p class="text-muted small mb-1">{{ item.product.category.name }}</p>
+                                <p class="mb-1">Size: <span class="badge bg-light text-dark">{{ item.size }}</span></p>
+                                {% if item.product.get_discount_percentage > 0 %}
+                                <p class="mb-0">
+                                    <span class="text-danger fw-bold">₱{{ item.product.price }}</span>
+                                    <span class="text-muted text-decoration-line-through ms-2">₱{{ item.product.original_price }}</span>
+                                    <span class="badge bg-danger ms-2">-{{ item.product.get_discount_percentage }}%</span>
+                                </p>
+                                {% else %}
+                                <p class="mb-0 fw-bold">₱{{ item.product.price }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Quantity Controls -->
+                            <div class="me-3">
+                                <div class="input-group" style="width: 120px;">
+                                    <button class="btn btn-outline-secondary quantity-btn" type="button" data-item-id="{{ item.id }}" data-action="decrease">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" class="form-control text-center quantity-input" value="{{ item.quantity }}" min="1" max="{{ item.product.sizes.all|get_stock:item.size }}" data-item-id="{{ item.id }}">
+                                    <button class="btn btn-outline-secondary quantity-btn" type="button" data-item-id="{{ item.id }}" data-action="increase">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Item Total -->
+                            <div class="me-3 text-end">
+                                <h6 class="mb-0">₱{{ item.get_total_price }}</h6>
+                            </div>
+                            
+                            <!-- Remove Button -->
+                            <div>
+                                <button class="btn btn-sm btn-outline-danger remove-item-btn" data-item-id="{{ item.id }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Cart Actions -->
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'product_list' %}" class="btn btn-outline-dark">
+                        <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+                    </a>
+                    <button class="btn btn-outline-danger" id="clearCartBtn">
+                        <i class="fas fa-trash me-2"></i>Clear Cart
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal ({{ cart.get_total_items }} items)</span>
+                            <span>₱{{ cart.get_total_price }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping</span>
+                            <span id="shippingCost">Calculated at checkout</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tax</span>
+                            <span id="taxAmount">Calculated at checkout</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5>Total</h5>
+                            <h5>₱{{ cart.get_total_price }}</h5>
+                        </div>
+                        
+                        <!-- Promo Code -->
+                        <div class="mb-3">
+                            <label class="form-label">Promo Code</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="promoCode" placeholder="Enter promo code">
+                                <button class="btn btn-outline-secondary" id="applyPromoBtn">Apply</button>
+                            </div>
+                            <div id="promoMessage" class="form-text"></div>
+                        </div>
+                        
+                        <!-- Checkout Button -->
+                        <a href="{% url 'checkout' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-lock me-2"></i>Proceed to Checkout
+                        </a>
+                        
+                        <!-- Security Badge -->
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>
+                                Secure Checkout
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Methods -->
+                <div class="card shadow-sm mt-3">
+                    <div class="card-body">
+                        <h6 class="mb-3">We Accept</h6>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <i class="fab fa-cc-visa fa-2x text-muted"></i>
+                            <i class="fab fa-cc-mastercard fa-2x text-muted"></i>
+                            <i class="fab fa-cc-amex fa-2x text-muted"></i>
+                            <i class="fab fa-cc-paypal fa-2x text-muted"></i>
+                            <i class="fab fa-cc-apple-pay fa-2x text-muted"></i>
+                            <i class="fab fa-google-pay fa-2x text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <!-- Empty Cart -->
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+            <h3>Your cart is empty</h3>
+            <p class="text-muted mb-4">Looks like you haven't added any items to your cart yet</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'home' %}" class="btn btn-outline-dark">
+                    <i class="fas fa-home me-2"></i>Back to Home
+                </a>
+                <a href="{% url 'product_list' %}" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                </a>
+            </div>
+        </div>
+        
+        <!-- Recommended Products -->
+        <div class="mt-5">
+            <h3 class="text-center mb-4">You Might Also Like</h3>
+            <div class="row g-4">
+                {% for product in recommended_products %}
+                <div class="col-md-3">
+                    <div class="card product-card h-100 shadow-sm">
+                        {% if product.images.all %}
+                        <img src="{{ product.images.first.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-shoe-prints fa-3x text-white"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ product.name|truncatechars:30 }}</h6>
+                            <p class="text-muted small">{{ product.category.name }}</p>
+                            <div class="price-section">
+                                <span class="h5 text-primary">₱{{ product.price }}</span>
+                                {% if product.original_price %}
+                                <span class="text-muted text-decoration-line-through ms-2">₱{{ product.original_price }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-0">
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+    
+document.addEventListener('DOMContentLoaded', function() {
+    // Quantity update functionality
+    const quantityButtons = document.querySelectorAll('.quantity-btn');
+    const quantityInputs = document.querySelectorAll('.quantity-input');
+    
+    quantityButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const itemId = this.dataset.itemId;
+            const action = this.dataset.action;
+            const input = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+            let currentValue = parseInt(input.value);
+            const maxValue = parseInt(input.max);
+            
+            if (action === 'increase' && currentValue < maxValue) {
+                input.value = currentValue + 1;
+                updateQuantity(itemId, input.value);
+            } else if (action === 'decrease' && currentValue > 1) {
+                input.value = currentValue - 1;
+                updateQuantity(itemId, input.value);
+            }
+        });
+    });
+    
+    quantityInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            const itemId = this.dataset.itemId;
+            const value = parseInt(this.value);
+            const maxValue = parseInt(this.max);
+            
+            if (value >= 1 && value <= maxValue) {
+                updateQuantity(itemId, value);
+            } else {
+                this.value = 1; // Reset to 1 if invalid
+            }
+        });
+    });
+    
+    function updateQuantity(itemId, quantity) {
+        fetch(`/cart/update/${itemId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                quantity: quantity
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the item total price
+                const itemElement = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`).closest('.cart-item');
+                const totalElement = itemElement.querySelector('h6');
+                totalElement.textContent = `₱${data.item_total}`;
+                
+                // Update the cart total
+                updateCartSummary(data.cart_total, data.cart_items_count);
+                
+                // Update cart badge in navigation
+                const cartBadge = document.querySelector('.badge.rounded-pill.bg-danger');
+                if (cartBadge) {
+                    cartBadge.textContent = data.cart_items_count;
+                }
+            } else {
+                console.error('Error updating quantity:', data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+    
+    // Remove item functionality
+    const removeButtons = document.querySelectorAll('.remove-item-btn');
+    
+    removeButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const itemId = this.dataset.itemId;
+            
+            if (confirm('Are you sure you want to remove this item from your cart?')) {
+                fetch(`/cart/remove/${itemId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove the item from the DOM
+                        const itemElement = this.closest('.cart-item');
+                        itemElement.remove();
+                        
+                        // Update cart summary
+                        updateCartSummary(data.cart_total, data.cart_items_count);
+                        
+                        // Update cart badge in navigation
+                        const cartBadge = document.querySelector('.badge.rounded-pill.bg-danger');
+                        if (cartBadge) {
+                            cartBadge.textContent = data.cart_items_count;
+                        }
+                        
+                        // If cart is empty, reload the page
+                        if (data.cart_items_count === 0) {
+                            location.reload();
+                        }
+                    } else {
+                        console.error('Error removing item:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            }
+        });
+    });
+    
+    // Clear cart functionality
+    const clearCartBtn = document.getElementById('clearCartBtn');
+    
+    if (clearCartBtn) {
+        clearCartBtn.addEventListener('click', function() {
+            if (confirm('Are you sure you want to clear your entire cart?')) {
+                fetch('/cart/clear/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        console.error('Error clearing cart:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            }
+        });
+    }
+    
+    // Promo code functionality
+    const applyPromoBtn = document.getElementById('applyPromoBtn');
+    const promoCode = document.getElementById('promoCode');
+    const promoMessage = document.getElementById('promoMessage');
+    
+    if (applyPromoBtn) {
+        applyPromoBtn.addEventListener('click', function() {
+            const code = promoCode.value.trim();
+            
+            if (code) {
+                fetch('/cart/apply-promo/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        promo_code: code
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        promoMessage.textContent = `Promo code applied! You saved ₱${data.discount_amount}`;
+                        promoMessage.className = 'form-text text-success';
+                        updateCartSummary(data.new_total, data.cart_items_count);
+                    } else {
+                        promoMessage.textContent = data.message;
+                        promoMessage.className = 'form-text text-danger';
+                    }
+                })
+                .catch(error => {
+                    promoMessage.textContent = 'Error applying promo code';
+                    promoMessage.className = 'form-text text-danger';
+                    console.error('Error:', error);
+                });
+            }
+        });
+    }
+    
+    function updateCartSummary(total, itemCount) {
+        // Update the cart total in the summary
+        const totalElements = document.querySelectorAll('h5');
+        totalElements.forEach(element => {
+            if (element.textContent.includes('₱') && !element.textContent.includes('Subtotal')) {
+                element.textContent = `₱${total}`;
+            }
+        });
+        
+        // Update the item count in the summary
+        const subtotalElement = document.querySelector('div.d-flex.justify-content-between.mb-2 span:last-child');
+        if (subtotalElement) {
+            subtotalElement.textContent = `₱${total}`;
+        }
+        
+        // Update the item count
+        const itemCountElements = document.querySelectorAll('span');
+        itemCountElements.forEach(element => {
+            if (element.textContent.includes('items)')) {
+                element.textContent = `(${itemCount} items)`;
+            }
+        });
+    }
+    
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+</div>  <!-- end of your page content -->
+
+</body>
+</html>
+
+
+{% endblock %}

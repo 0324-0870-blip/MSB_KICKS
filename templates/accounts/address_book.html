@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Your Address Book</h1>
+
+{% if addresses %}
+    <ul>
+        {% for address in addresses %}
+            <li>
+                {{ address.full_name }}<br>
+                {{ address.street }}<br>
+                {{ address.city }}, {{ address.province }}<br>
+                {{ address.postal_code }}<br>
+                Phone: {{ address.phone }}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>You have no saved addresses.</p>
+{% endif %}
+{% endblock %}
